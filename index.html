@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique Kerxell</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f0f13;
+            --card-bg: #1e1e24;
+            --accent-color: #ff69b4;
+            /* Pink for Sarah */
+            --text-color: #ffffff;
+            --secondary-text: #b0b0b0;
+            --success-color: #00fa9a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 105, 180, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(100, 149, 237, 0.1) 0%, transparent 20%);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Header & User Info */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 2em;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+
+        .user-welcome {
+            font-size: 1.1em;
+            color: var(--secondary-text);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff69b4, #8a2be2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.3);
+        }
+
+        /* Categories */
+        .category {
+            margin-bottom: 40px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .category-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+            background: linear-gradient(90deg, rgba(255, 105, 180, 0.1) 0%, transparent 100%);
+            padding-top: 5px;
+            padding-bottom: 5px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Grid Items */
+        .items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 105, 180, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .item-card:active {
+            transform: scale(0.98);
+        }
+
+        .item-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+            transition: transform 0.3s;
+        }
+
+        .item-card:hover .item-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .item-price {
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 0.95em;
+            background: rgba(0, 250, 154, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 105, 180, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <header>
+        <h1>🛍️ Boutique Sarah</h1>
+        <div class="user-welcome" id="user-info">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <span id="welcome-text">Connexion...</span>
+        </div>
+    </header>
+
+    <div id="shop-container">
+        <!-- Categories will be injected here by JS -->
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        document.documentElement.className = tg.colorScheme;
+
+        // --- DATABASE DES 100 ARTICLES ---
+        const catalog = [
+            {
+                id: "titres",
+                title: "🏷️ Titres & Rangs",
+                items: [
+                    { id: "t1", name: "Survivant", price: 500, icon: "🧗" },
+                    { id: "t2", name: "Explorateur", price: 800, icon: "🧭" },
+                    { id: "t3", name: "Gamer", price: 1000, icon: "🎮" },
+                    { id: "t4", name: "Vétéran", price: 1500, icon: "🎖️" },
+                    { id: "t5", name: "Influenceur", price: 2000, icon: "📱" },
+                    { id: "t6", name: "VIP", price: 3000, icon: "🎫" },
+                    { id: "t7", name: "Boss", price: 5000, icon: "👔" },
+                    { id: "t8", name: "King", price: 7500, icon: "👑" },
+                    { id: "t9", name: "Légende", price: 10000, icon: "🌟" },
+                    { id: "t10", name: "Mythe", price: 15000, icon: "🦄" },
+                    { id: "t11", name: "Titan", price: 20000, icon: "🗿" },
+                    { id: "t12", name: "Empereur", price: 25000, icon: "🏛️" },
+                    { id: "t13", name: "Divinité", price: 50000, icon: "⚡" },
+                    { id: "t14", name: "Intouchable", price: 100000, icon: "👻" },
+                    { id: "t15", name: "Créateur", price: 500000, icon: "🌌" }
+                ]
+            },
+            {
+                id: "immobilier",
+                title: "🏡 Immobilier & Lieux",
+                items: [
+                    { id: "i1", name: "Tente Quechua", price: 100, icon: "⛺" },
+                    { id: "i2", name: "Studio Etudiant", price: 5000, icon: "🏢" },
+                    { id: "i3", name: "Cabane Bizarre", price: 7000, icon: "🏚️" },
+                    { id: "i4", name: "Appartement", price: 20000, icon: "🏙️" },
+                    { id: "i5", name: "Maison de Campagne", price: 50000, icon: "🏡" },
+                    { id: "i6", name: "Loft New-Yorkais", price: 80000, icon: "🌆" },
+                    { id: "i7", name: "Villa Piscine", price: 150000, icon: "🏊" },
+                    { id: "i8", name: "Manoir Hanté", price: 200000, icon: "👻" },
+                    { id: "i9", name: "Château Fort", price: 500000, icon: "🏰" },
+                    { id: "i10", name: "Palais Royal", price: 1000000, icon: "🕌" },
+                    { id: "i11", name: "Île Privée", price: 2500000, icon: "🏝️" },
+                    { id: "i12", name: "Station Spatiale", price: 5000000, icon: "🛰️" },
+                    { id: "i13", name: "Planète Mars", price: 10000000, icon: "🪐" }
+                ]
+            },
+            {
+                id: "vehicules",
+                title: "🚗 Véhicules & Garage",
+                items: [
+                    { id: "v1", name: "Trottinette", price: 200, icon: "🛴" },
+                    { id: "v2", name: "Vélo Rouillé", price: 50, icon: "🚲" },
+                    { id: "v3", name: "Twingo", price: 2000, icon: "🚙" },
+                    { id: "v4", name: "Moto Cross", price: 3500, icon: "🏍️" },
+                    { id: "v5", name: "Berline Allemande", price: 15000, icon: "🚘" },
+                    { id: "v6", name: "Pick-up", price: 25000, icon: "🛻" },
+                    { id: "v7", name: "Tesla", price: 40000, icon: "🔋" },
+                    { id: "v8", name: "Ferrari", price: 150000, icon: "🏎️" },
+                    { id: "v9", name: "Hélicoptère", price: 300000, icon: "🚁" },
+                    { id: "v10", name: "Yacht", price: 800000, icon: "🛥️" },
+                    { id: "v11", name: "Jet Privé", price: 2000000, icon: "✈️" },
+                    { id: "v12", name: "Fusée", price: 5000000, icon: "🚀" },
+                    { id: "v13", name: "OVNI", price: 9999999, icon: "🛸" }
+                ]
+            },
+            {
+                id: "tech",
+                title: "📱 High-Tech",
+                items: [
+                    { id: "h1", name: "Nokia 3310", price: 20, icon: "🧱" },
+                    { id: "h2", name: "iPhone 16", price: 1200, icon: "📱" },
+                    { id: "h3", name: "PC Gamer", price: 2500, icon: "💻" },
+                    { id: "h4", name: "Casque VR", price: 500, icon: "🥽" },
+                    { id: "h5", name: "Montre Connectée", price: 300, icon: "⌚" },
+                    { id: "h6", name: "Appareil Photo", price: 1500, icon: "📸" },
+                    { id: "h7", name: "Drône", price: 800, icon: "🛸" },
+                    { id: "h8", name: "Robot Serviteur", price: 5000, icon: "🤖" },
+                    { id: "h9", name: "Antenne 5G", price: 10000, icon: "🗼" },
+                    { id: "h10", name: "Supercalculateur", price: 50000, icon: "🖥️" }
+                ]
+            },
+            {
+                id: "mode",
+                title: "💍 Mode & Luxe",
+                items: [
+                    { id: "m1", name: "Casquette", price: 30, icon: "🧢" },
+                    { id: "m2", name: "Baskets", price: 100, icon: "👟" },
+                    { id: "m3", name: "Costume", price: 500, icon: "👔" },
+                    { id: "m4", name: "Robe de Soirée", price: 600, icon: "👗" },
+                    { id: "m5", name: "Sac à Main", price: 1500, icon: "👜" },
+                    { id: "m6", name: "Montre Suisse", price: 8000, icon: "⌚" },
+                    { id: "m7", name: "Bague Diamant", price: 12000, icon: "💍" },
+                    { id: "m8", name: "Collier Perles", price: 5000, icon: "📿" },
+                    { id: "m9", name: "Couronne", price: 50000, icon: "👑" }
+                ]
+            },
+            {
+                id: "food",
+                title: "🍔 Nourriture & Boissons",
+                items: [
+                    { id: "f1", name: "Pomme", price: 5, icon: "🍎" },
+                    { id: "f2", name: "Café", price: 10, icon: "☕" },
+                    { id: "f3", name: "Croissant", price: 15, icon: "🥐" },
+                    { id: "f4", name: "Burger", price: 50, icon: "🍔" },
+                    { id: "f5", name: "Pizza", price: 80, icon: "🍕" },
+                    { id: "f6", name: "Sushi", price: 100, icon: "🍣" },
+                    { id: "f7", name: "Gâteau", price: 120, icon: "🍰" },
+                    { id: "f8", name: "Cocktail", price: 150, icon: "🍹" },
+                    { id: "f9", name: "Champagne", price: 500, icon: "🍾" },
+                    { id: "f10", name: "Caviar", price: 1000, icon: "🥫" }
+                ]
+            },
+            {
+                id: "insolite",
+                title: "🦄 Insolite & Bordel",
+                items: [
+                    { id: "x1", name: "Caillou", price: 1, icon: "🪨" },
+                    { id: "x2", name: "PQ", price: 5, icon: "🧻" },
+                    { id: "x3", name: "Licorne", price: 99999, icon: "🦄" },
+                    { id: "x4", name: "Nain de Jardin", price: 40, icon: "👺" },
+                    { id: "x5", name: "Sabre Laser", price: 5000, icon: "⚔️" },
+                    { id: "x6", name: "Potion Magique", price: 300, icon: "🧪" },
+                    { id: "x7", name: "Carte au Trésor", price: 1000, icon: "🗺️" }
+                ]
+            }
+        ];
+
+        // --- RENDU DYNAMIQUE ---
+        const container = document.getElementById('shop-container');
+
+        catalog.forEach(cat => {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'category';
+
+            const title = document.createElement('div');
+            title.className = 'category-title';
+            title.textContent = cat.title;
+            catDiv.appendChild(title);
+
+            const itemsGrid = document.createElement('div');
+            itemsGrid.className = 'items';
+
+            cat.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.onclick = () => buyItem(item.id, item.name, item.price);
+
+                card.innerHTML = `
+                    <span class="item-icon">${item.icon}</span>
+                    <span class="item-name">${item.name}</span>
+                    <span class="item-price">${item.price.toLocaleString()} Xell</span>
+                `;
+                itemsGrid.appendChild(card);
+            });
+
+            catDiv.appendChild(itemsGrid);
+            container.appendChild(catDiv);
+        });
+
+        // Load User Info
+        window.onload = function () {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                }, 500);
+            }, 800);
+
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const user = tg.initDataUnsafe.user;
+                document.getElementById('welcome-text').innerText = `Bonjour, ${user.first_name} !`;
+                document.getElementById('user-avatar').innerText = user.first_name.charAt(0).toUpperCase();
+            } else {
+                document.getElementById('welcome-text').innerText = "Mode Invité";
+            }
+        };
+
+        function buyItem(id, name, price) {
+            tg.HapticFeedback.impactOccurred('medium');
+
+            tg.showConfirm(`✨ Veux-tu vraiment acheter :\n\n${name}\n\nPrix : ${price.toLocaleString()} Xell ?`, (confirmed) => {
+                if (confirmed) {
+                    const data = JSON.stringify({
+                        action: "buy",
+                        item_id: id,
+                        item_name: name,
+                        price: price
+                    });
+                    tg.sendData(data);
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
